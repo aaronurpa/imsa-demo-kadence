@@ -1,0 +1,16 @@
+# Archivos generados durante la compilacion local de IMSA
+/site/
+/imagenes.txt
+
+# Dependencias y cache de herramientas
+/node_modules/
+/.cache/
+/__pycache__/
+*.py[cod]
+/.venv/
+
+# Archivos locales, del sistema y credenciales
+.DS_Store
+.env
+.env.*
+!.env.example
