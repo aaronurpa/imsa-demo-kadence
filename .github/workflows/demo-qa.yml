@@ -1,0 +1,27 @@
+name: IMSA demo - validar paginas y enlaces
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Obtener codigo
+        uses: actions/checkout@v4
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verificar sintaxis
+        run: python3 -m py_compile build.py scripts/qa_demo.py
+      - name: Generar sitio desde revisiones Gutenberg
+        run: python3 build.py site
+      - name: Revisar idioma, 54+ paginas y enlaces
+        run: python3 scripts/qa_demo.py site
