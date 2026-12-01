@@ -381,7 +381,7 @@ def main():
             h = h.replace("¿Quienes somos?", "¿Quiénes somos?")
         if pid == "15765":
             # Coherencia con la revisión corporativa ES; validar certificación vigente con IMSA antes de producción.
-            h = re.sub(r"ISO\\s*9001:\\s*2008", "ISO 9001:2015", h)
+            h = re.sub(r"ISO\s*9001:\s*2008", "ISO 9001:2015", h)
         if pid == "15976":
             h = h.replace(">Contacts<", ">Contact<")
         h = uploads(h)
