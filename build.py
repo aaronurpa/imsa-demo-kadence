@@ -38,6 +38,35 @@ EN = [("Home", "/home-2/", []), ("About us", "/about-us/", []),
       ("Projects", "/projects/", []), ("Contact", "/contacts/", [])]
 
 
+# Correspondencia real de las 14 páginas ES/EN conservadas en las revisiones.
+ES_EN = {
+    "/": "/home-2/",
+    "/nosotros/": "/about-us/",
+    "/servicios/": "/services/",
+    "/ingenieria/": "/engineering/",
+    "/construccion-3/": "/construction/",
+    "/mantenimiento-preventivo/": "/preventive-maintenance/",
+    "/mantenimiento-predictivo/": "/predictive-maintenance/",
+    "/mantenimiento-correctivo/": "/corrective-maintenance/",
+    "/facility-management/": "/facility-management-services/",
+    "/outsourcing/": "/outsourcing-services/",
+    "/imcontrol/": "/imcontrol-software/",
+    "/imtrack/": "/imtrack-app/",
+    "/proyectos/": "/projects/",
+    "/contacto/": "/contacts/",
+}
+EN_ES = {en: es for es, en in ES_EN.items()}
+
+def enlaces_por_idioma(contenido, lang):
+    """Evita rutas españolas dentro del cuerpo inglés (y viceversa)."""
+    correspondencias = ES_EN if lang == "en" else EN_ES
+    for origen, destino in sorted(correspondencias.items(), key=lambda item: len(item[0]), reverse=True):
+        if origen == "/":
+            continue
+        contenido = contenido.replace('href="' + origen + '"', 'href="' + destino + '"')
+    return contenido
+
+
 def menu_html(items, actual, nivel=0):
     out = []
     for t, u, hijos in items:
@@ -51,42 +80,59 @@ def menu_html(items, actual, nivel=0):
     return "".join(out)
 
 
-def cabecera(actual):
-    return f'''<a class="skip-link" href="#main">Saltar al contenido</a>
-<div class="imsa-demo-aviso">Demostración de la versión Kadence del 4 de noviembre de 2026 · Formularios desactivados</div>
+def cabecera(actual, lang="es"):
+    en = lang == "en"
+    nav = EN if en else ES
+    inicio = "/home-2/" if en else "/"
+    contacto = "/contacts/" if en else "/contacto/"
+    idioma_destino = EN_ES.get(actual, "/") if en else ES_EN.get(actual, "/home-2/")
+    idioma_codigo = "ES" if en else "EN"
+    idioma_texto = "Español" if en else "English"
+    aviso = ("PREVIEW · IMSA website · Contact forms are disabled" if en else
+             "DEMOSTRACIÓN · Sitio IMSA · Formularios desactivados")
+    abrir = "Open navigation" if en else "Abrir navegación"
+    cerrar = "Close navigation" if en else "Cerrar navegación"
+    cotizar = "Request a quote" if en else "Cotizar"
+    saltar = "Skip to content" if en else "Saltar al contenido"
+    return f'''<a class="skip-link" href="#main">{saltar}</a>
+<div class="imsa-demo-aviso">{aviso}</div>
 <header id="masthead" class="site-header">
  <div class="site-top-header-wrap"><div class="site-container top-row">
-  <nav class="header-navigation secondary-navigation" aria-label="English"><ul class="menu">{menu_html([("English", "#", EN)], actual)}</ul></nav>
+  <nav class="header-navigation secondary-navigation" aria-label="Language / Idioma"><a class="imsa-language-switch" href="{idioma_destino}" lang="{"es" if en else "en"}" hreflang="{"es" if en else "en"}"><span>{idioma_codigo}</span>{idioma_texto}</a></nav>
  </div></div>
  <div class="site-main-header-wrap"><div class="site-container main-row">
-  <div class="site-branding"><a class="brand" href="/" rel="home"><img class="custom-logo" src="{UP}2022/04/logo_imsa_iso_05.png" width="420" height="75" alt="IMSA"></a></div>
-  <nav class="header-navigation main-navigation" aria-label="Menú principal"><ul class="menu primary-menu-container">{menu_html(ES, actual)}</ul></nav>
-  <div class="header-button-wrap"><a class="button" href="/contacto/">Cotizar</a></div>
-  <button class="menu-toggle-open" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-drawer"><span></span><span></span><span></span></button>
+  <div class="site-branding"><a class="brand" href="{inicio}" rel="home"><img class="custom-logo" src="{UP}2022/04/logo_imsa_iso_05.png" width="420" height="75" alt="IMSA"></a></div>
+  <nav class="header-navigation main-navigation" aria-label="{"Main navigation" if en else "Menú principal"}"><ul class="menu primary-menu-container">{menu_html(nav, actual)}</ul></nav>
+  <div class="header-button-wrap"><a class="button" href="{contacto}">{cotizar}</a></div>
+  <button class="menu-toggle-open" aria-label="{abrir}" aria-expanded="false" aria-controls="mobile-drawer"><span></span><span></span><span></span></button>
  </div></div>
 </header>
 <div id="mobile-drawer" class="popup-drawer" hidden>
  <div class="drawer-inner">
-  <button class="menu-toggle-close" aria-label="Cerrar menú">×</button>
-  <nav class="mobile-navigation" aria-label="Menú móvil"><ul class="menu">{menu_html(ES, actual)}</ul></nav>
-  <a class="mobile-english" href="/home-2/">English →</a>
+  <button class="menu-toggle-close" aria-label="{cerrar}">×</button>
+  <nav class="mobile-navigation" aria-label="{"Mobile navigation" if en else "Menú móvil"}"><ul class="menu">{menu_html(nav, actual)}</ul></nav>
+  <a class="mobile-english" href="{idioma_destino}" lang="{"es" if en else "en"}">{idioma_texto} →</a>
  </div>
 </div>'''
 
 
-def pie():
-    tops = "".join(f'<li><a href="{u}">{html.escape(t)}</a></li>' for t, u, _ in ES)
+def pie(lang="es"):
+    en = lang == "en"
+    nav = EN if en else ES
+    tops = "".join(f'<li><a href="{u}">{html.escape(t)}</a></li>' for t, u, _ in nav)
+    marca = "IMSA · Engineering & Maintenance" if en else "IMSA · Ingeniería y Mantenimiento IM, S.A."
+    idioma = "Español" if en else "English"
+    cambiar = "/" if en else "/home-2/"
     return f'''<footer id="colophon" class="site-footer">
  <div class="site-container footer-row">
-  <nav class="footer-navigation" aria-label="Menú del pie"><ul class="menu">{tops}</ul></nav>
+  <nav class="footer-navigation" aria-label="{"Footer navigation" if en else "Menú del pie"}"><ul class="menu">{tops}</ul></nav>
   <div class="footer-html">
-   <p class="imsa-pie__marca">IMSA · Ingeniería y Mantenimiento IM, S.A.</p>
-   <p>Avenida Justo Arosemena y Calle 39, Bella Vista, Panamá · +507 201-9810 / 201-9811 / 201-9812 / 207-8194 · info@imsapanama.com</p>
-   <p>© 2026 IMSA · <a href="/home-2/">English</a></p>
+   <p class="imsa-pie__marca">{marca}</p>
+   <p>Avenida Justo Arosemena y Calle 39, Bella Vista, Panama · +507 201-9810 / 201-9811 / 201-9812 / 207-8194 · <a href="mailto:info@imsapanama.com">info@imsapanama.com</a></p>
+   <p>© 2026 IMSA · <a href="{cambiar}">{idioma}</a></p>
   </div>
  </div>
 </footer>'''
-
 
 def pagina(ruta, titulo, cuerpo, actual, lang="es", clase="page", extra_head=""):
     doc = f'''<!doctype html>
@@ -102,11 +148,11 @@ def pagina(ruta, titulo, cuerpo, actual, lang="es", clase="page", extra_head="")
 <link rel="stylesheet" href="/assets/css/imsa.css">
 {extra_head}</head>
 <body class="{clase}">
-{cabecera(actual)}
+{cabecera(actual, lang)}
 <main id="main" class="site-main"><div class="entry-content">
 {cuerpo}
 </div></main>
-{pie()}
+{pie(lang)}
 <script src="/assets/js/sitio.js" defer></script>
 </body>
 </html>
