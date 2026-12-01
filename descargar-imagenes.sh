@@ -1,25 +1,26 @@
 #!/usr/bin/env bash
-# Descargar fotos públicas, sin escribir ni modificar WordPress.
-set -u
+# Descarga en paralelo imágenes públicas y originales sin modificar WordPress.
+set -euo pipefail
 SAL="${1:-site}"
-CDN="https://imsa-demo-kadence.pages.dev/wp-content/uploads"
-WP="https://imsapanama.com/wp-content/uploads"
-ok=0; fallos=0
+export SAL
+export CDN="https://imsa-demo-kadence.pages.dev/wp-content/uploads"
+export WP="https://imsapanama.com/wp-content/uploads"
+mkdir -p "$SAL/wp-content/uploads"
 while IFS= read -r ruta; do
-  [ -z "$ruta" ] && continue
+  [ -n "$ruta" ] && printf "%s\0" "$ruta"
+done < imagenes.txt | xargs -0 -r -P 12 -I "{}" bash -c '
+  ruta="$1"
   dest="$SAL/wp-content/uploads/$ruta"
   mkdir -p "$(dirname "$dest")"
-  if curl -fsSL --retry 1 --connect-timeout 8 --max-time 30 -A "IMSA-Preview-Build/2.0" -o "$dest" "$CDN/$ruta"; then
-    ok=$((ok+1))
-  elif curl -fsSL --retry 1 --connect-timeout 8 --max-time 30 -A "IMSA-Preview-Build/2.0" -o "$dest" "$WP/$ruta"; then
-    ok=$((ok+1))
-  else
-    fallos=$((fallos+1))
-    rm -f "$dest"
-    echo "FALTA IMAGEN: $ruta"
+  if curl -fsSL --retry 1 --connect-timeout 6 --max-time 18 -A "IMSA-Preview-Build/2.1" -o "$dest" "$CDN/$ruta"; then
+    exit 0
   fi
-done < imagenes.txt
-echo "Imágenes copiadas: $ok · fallidas: $fallos"
-if [ "$fallos" -gt 0 ]; then
-  echo "ADVERTENCIA: faltan fotografías; revisar antes de presentar."
-fi
+  if curl -fsSL --retry 1 --connect-timeout 6 --max-time 18 -A "IMSA-Preview-Build/2.1" -o "$dest" "$WP/$ruta"; then
+    exit 0
+  fi
+  echo "FALTA IMAGEN: $ruta"
+  rm -f "$dest"
+  exit 0
+' _ "{}"
+files=$(find "$SAL/wp-content/uploads" -type f | wc -l)
+echo "Archivos de imagen descargados: $files"
