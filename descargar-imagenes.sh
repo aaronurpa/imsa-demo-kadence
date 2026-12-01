@@ -1,18 +1,25 @@
 #!/usr/bin/env bash
-# Copia en la demostración las imágenes públicas originales de IMSA (logotipo, fotos de
-# servicios y proyectos) para que el sitio publicado no dependa del hosting de IMSA.
-# Solo hace peticiones GET a archivos públicos de /wp-content/uploads/.
-SAL="$1"; [ -z "$SAL" ] && SAL=site
-ORIGEN="https://imsapanama.com/wp-content/uploads"
+# Descargar fotos públicas, sin escribir ni modificar WordPress.
+set -u
+SAL="${1:-site}"
+CDN="https://imsa-demo-kadence.pages.dev/wp-content/uploads"
+WP="https://imsapanama.com/wp-content/uploads"
 ok=0; fallos=0
 while IFS= read -r ruta; do
   [ -z "$ruta" ] && continue
   dest="$SAL/wp-content/uploads/$ruta"
   mkdir -p "$(dirname "$dest")"
-  if curl -fsSL --retry 2 --max-time 60 -A "IMSA-Demo-Build/1.0" -o "$dest" "$ORIGEN/$ruta"; then
+  if curl -fsSL --retry 1 --connect-timeout 8 --max-time 30 -A "IMSA-Preview-Build/2.0" -o "$dest" "$CDN/$ruta"; then
+    ok=$((ok+1))
+  elif curl -fsSL --retry 1 --connect-timeout 8 --max-time 30 -A "IMSA-Preview-Build/2.0" -o "$dest" "$WP/$ruta"; then
     ok=$((ok+1))
   else
-    fallos=$((fallos+1)); rm -f "$dest"; echo "No se pudo copiar: $ruta"
+    fallos=$((fallos+1))
+    rm -f "$dest"
+    echo "FALTA IMAGEN: $ruta"
   fi
 done < imagenes.txt
 echo "Imágenes copiadas: $ok · fallidas: $fallos"
+if [ "$fallos" -gt 0 ]; then
+  echo "ADVERTENCIA: faltan fotografías; revisar antes de presentar."
+fi
