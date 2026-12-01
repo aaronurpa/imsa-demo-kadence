@@ -1,0 +1,123 @@
+/*
+ * IMSA / Dirección visual de ingeniería
+ * Referencia editorial: jerarquía, fotografía de obra, claridad y tarjetas de proyectos.
+ * Identidad, colores y activos propios de IMSA; no reutiliza elementos de Hilti.
+ * Para la demo estática; trasladar reglas aprobadas a Kadence durante la migración.
+ */
+:root{--imsa-cabecera:#061f36;--imsa-sombra:0 18px 42px rgba(7,32,55,.11)}
+body{background:#fff;color:#233442}
+.site-header{position:relative;z-index:30;background:#fff;box-shadow:0 5px 25px rgba(6,31,54,.10)}
+.site-top-header-wrap{background:var(--imsa-cabecera);min-height:31px}
+.top-row{display:flex;align-items:center;justify-content:flex-end;min-height:31px}
+.imsa-language-switch{display:inline-flex;align-items:center;gap:10px;min-height:30px;text-decoration:none;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:#fff!important;padding:2px 6px}
+.imsa-language-switch:hover,.imsa-language-switch:focus-visible{color:#5ce1a6!important}
+.imsa-language-switch span{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:22px;background:#28B97C;color:#051e34;font-weight:900;letter-spacing:.04em}
+.imsa-demo-aviso{position:relative;padding:7px 16px;text-align:center;background:#d9f5e8;color:#0b4631;font-weight:600;font-size:.72rem;line-height:1.3;letter-spacing:.025em}
+.main-row{min-height:89px}
+.custom-logo{max-width:100%;height:auto}
+.main-navigation>.menu>li>a{font-weight:800;letter-spacing:.025em;font-size:.81rem}
+.main-navigation>.menu>li>a:hover{color:#1E9463}
+.header-button-wrap .button{background:#28B97C;color:#062139;border:0;padding:14px 22px;font-weight:800;letter-spacing:.04em;border-radius:2px}
+.header-button-wrap .button:hover{background:#1E9463;color:#fff}
+.home .imsa-hero--imagen{min-height:clamp(560px,76vh,790px);background:#08263f;padding:clamp(94px,11vw,150px) 24px}
+.home .imsa-hero--imagen:after{background:linear-gradient(90deg,rgba(4,23,42,.96) 0%,rgba(5,27,48,.91) 32%,rgba(6,33,57,.66) 62%,rgba(6,33,57,.18) 100%)}
+.home .imsa-hero--imagen:before{opacity:.08;mask-image:none}
+.home .imsa-hero--imagen .imsa-hero__imagen img{object-position:center 41%;filter:saturate(.85) contrast(1.12)}
+.home .imsa-hero--imagen .imsa-hero__contenido{max-width:1200px}
+.home .imsa-hero--imagen .imsa-hero__titulo{color:#fff;max-width:920px;font-size:clamp(2.75rem,5.9vw,5.45rem);font-weight:850;letter-spacing:-.049em;line-height:1.055;margin:.3em 0 .33em;text-wrap:balance}
+.home .imsa-hero--imagen .imsa-hero__texto{font-size:clamp(1.06rem,1.7vw,1.3rem);line-height:1.6;color:#e9f0f5;max-width:670px}
+.home .imsa-hero--imagen .imsa-microetiqueta{color:#a3f2c9;letter-spacing:.24em;font-weight:800}
+.home .imsa-hero--imagen .imsa-microetiqueta:before{background:#28B97C;width:54px}
+.home .imsa-hero--imagen .imsa-verde{color:#63dfa6}
+.imsa-hero__acciones{display:flex;flex-wrap:wrap;gap:13px;margin-top:29px;max-width:none!important}
+.imsa-hero__acciones a{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:13px 23px;text-decoration:none;font-size:.83rem;font-weight:850;letter-spacing:.035em;border-radius:2px;transition:transform .2s,background .2s,box-shadow .2s}
+.imsa-hero__acciones .primario{background:#28B97C;color:#05243e}
+.imsa-hero__acciones .primario:hover{background:#60e4ad;color:#042037;transform:translateY(-2px)}
+.imsa-hero__acciones .secundario{border:1px solid rgba(255,255,255,.8);color:#fff}
+.imsa-hero__acciones .secundario:hover{background:rgba(255,255,255,.16);color:#fff}
+.imsa-hero:not(.imsa-hero--imagen){background:linear-gradient(120deg,#06263f,#0b426d);padding-top:clamp(72px,8vw,116px);padding-bottom:clamp(62px,8vw,102px)}
+.imsa-hero:not(.imsa-hero--imagen):before{opacity:.20;mask-image:none}
+.imsa-hero:not(.imsa-hero--imagen) .imsa-hero__titulo,.imsa-hero:not(.imsa-hero--imagen) .wp-block-heading{color:#fff;font-size:clamp(2.3rem,4.9vw,4.3rem);letter-spacing:-.045em}
+.imsa-hero:not(.imsa-hero--imagen) .imsa-microetiqueta{color:#99e9c1}
+.imsa-hero:not(.imsa-hero--imagen) .imsa-hero__texto{color:#d8e9f3}
+.imsa-section>.wp-block-heading:first-child{letter-spacing:-.038em}
+.imsa-section:not(.imsa-section--oscura){background:#fff}
+.home .imsa-section:not(.imsa-section--oscura):nth-of-type(even){background:#f3f7f9}
+.home .imsa-section>.wp-block-columns{gap:clamp(20px,3vw,35px)}
+.home .imsa-servicio--vertical{padding:22px 12px 7px;gap:13px}
+.home .imsa-servicio--vertical .imsa-servicio__titulo{font-size:clamp(1.22rem,2vw,1.55rem);letter-spacing:-.03em}
+.home .imsa-section .wp-block-column{min-width:0}
+.home .imsa-section .wp-block-column>p{max-width:340px;margin-left:auto;margin-right:auto}
+.home .imsa-section .wp-block-column>p a{text-decoration:none;font-weight:850;border-bottom:2px solid #28B97C;padding-bottom:2px}
+.imsa-section--oscura{background:#07263f;color:#e6eff4}
+.imsa-cta{background:#06263f}
+.imsa-cta .wp-block-heading{letter-spacing:-.04em}
+.imsa-proyectos .wp-block-post-template{gap:24px}
+.imsa-proyectos .wp-block-post{border:1px solid #dce6eb;border-radius:3px;box-shadow:0 7px 22px rgba(7,32,55,.045);overflow:hidden}
+.imsa-proyectos .wp-block-post:hover{transform:translateY(-4px);box-shadow:var(--imsa-sombra)}
+.imsa-proyectos .wp-block-post-featured-image{height:auto;aspect-ratio:16/10;overflow:hidden;background:#e6ebee}
+.imsa-proyectos .wp-block-post-featured-image img{height:100%!important;width:100%!important;object-fit:cover!important;object-position:center 43%;transition:transform .4s;display:block}
+.imsa-proyectos .wp-block-post:hover .wp-block-post-featured-image img{transform:scale(1.045)}
+.imsa-proyectos .wp-block-post-title{font-size:clamp(1.06rem,1.5vw,1.23rem);line-height:1.32;margin:21px 21px 8px;letter-spacing:-.025em}
+.imsa-proyectos .wp-block-post-excerpt{margin:0 21px 22px;color:#51616d;font-size:.92rem;line-height:1.56}
+.imsa-destacados{padding:clamp(65px,8vw,106px) 20px;background:#edf3f6}
+.imsa-destacados__interior{max-width:1200px;margin:auto}
+.imsa-destacados__encabezado{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:26px}
+.imsa-destacados__encabezado h2{margin:0;font-size:clamp(2rem,3.3vw,3.3rem);line-height:1.12;letter-spacing:-.045em}
+.imsa-destacados__encabezado p{margin:0 0 8px;color:#35536a;max-width:400px}
+.imsa-destacados__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.imsa-destacados__card{display:flex;flex-direction:column;min-width:0;background:#fff;text-decoration:none;color:#092b4b!important;box-shadow:0 7px 18px rgba(6,31,54,.08);transition:transform .2s}
+.imsa-destacados__card:hover{transform:translateY(-4px)}
+.imsa-destacados__card img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;display:block;background:#dce6eb}
+.imsa-destacados__card-body{padding:21px;display:flex;flex-direction:column;gap:11px;flex:1}
+.imsa-destacados__card small{text-transform:uppercase;color:#268c64;letter-spacing:.15em;font-size:.66rem;font-weight:850}
+.imsa-destacados__card strong{font-size:1.17rem;line-height:1.3;color:#092b4b}
+.imsa-destacados__card .imsa-card-enlace{font-size:.83rem;font-weight:850;color:#0b4675;margin-top:auto;padding-top:10px}
+.portfolio_page-template-default .imsa-portfolio-galeria{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:17px!important;align-items:stretch}
+.portfolio_page-template-default .imsa-portfolio-galeria figure{width:100%!important;margin:0!important;aspect-ratio:4/3;overflow:hidden;background:#e7edf0}
+.portfolio_page-template-default .imsa-portfolio-galeria figure img{width:100%;height:100%;object-fit:cover;display:block}
+.portfolio_page-template-default .imsa-portfolio-galeria figure:first-child{grid-column:span 2;grid-row:span 2;aspect-ratio:auto;min-height:310px}
+.site-footer{background:#061e33;color:#d9e6ed;border-top:5px solid #28B97C;padding:58px 18px 36px}
+.site-footer a,.site-footer a:visited{color:#edf7ff}
+.site-footer a:hover{color:#67e9b1}
+.site-footer .footer-navigation a{letter-spacing:.07em}
+.site-footer .footer-html p{line-height:1.65}
+.site-footer .imsa-pie__marca{color:#fff;font-size:1.12rem;font-weight:850;letter-spacing:.03em}
+.wp-block-image img,.gallery img{max-width:100%;height:auto}
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.gallery .gallery-item{margin:0;overflow:hidden;background:#edf3f6}
+.gallery .gallery-item img{width:100%;height:240px;object-fit:cover;display:block}
+.gallery .gallery-item a:focus-visible,.imsa-destacados__card:focus-visible{outline:3px solid #28B97C;outline-offset:3px}
+#MyMapa{width:100%;max-width:1200px;margin:18px auto 0;min-height:390px;max-height:480px}
+@media(max-width:1024px){
+  .main-row{min-height:75px}
+  .home .imsa-hero--imagen{min-height:580px}
+  .imsa-destacados__grid{gap:12px}
+}
+@media(max-width:781px){
+  .home .imsa-hero--imagen{min-height:570px;padding:80px 22px 83px}
+  .home .imsa-hero--imagen:after{background:linear-gradient(90deg,rgba(4,23,42,.95),rgba(4,23,42,.69))}
+  .home .imsa-hero--imagen .imsa-hero__titulo{font-size:clamp(2.45rem,8.5vw,4.4rem);line-height:1.07}
+  .imsa-destacados__encabezado{display:block}
+  .imsa-destacados__encabezado p{margin-top:13px}
+  .imsa-destacados__grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .portfolio_page-template-default .imsa-portfolio-galeria{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:540px){
+  .imsa-demo-aviso{font-size:.64rem;padding:8px 10px}
+  .custom-logo{width:177px}
+  .home .imsa-hero--imagen .imsa-hero__titulo{font-size:clamp(2.25rem,10vw,3.05rem)}
+  .home .imsa-hero--imagen .imsa-hero__texto{font-size:1rem}
+  .imsa-hero__acciones{display:grid;grid-template-columns:1fr}
+  .imsa-hero__acciones a{width:100%}
+  .imsa-destacados__grid{grid-template-columns:1fr}
+  .portfolio_page-template-default .imsa-portfolio-galeria{grid-template-columns:1fr!important}
+  .portfolio_page-template-default .imsa-portfolio-galeria figure:first-child{grid-column:auto;grid-row:auto;min-height:260px;aspect-ratio:4/3}
+  .gallery{grid-template-columns:1fr 1fr;gap:7px}
+  .gallery .gallery-item img{height:160px}
+  .site-footer{padding:43px 20px 30px}
+}
+@media(prefers-reduced-motion:reduce){
+  .imsa-proyectos .wp-block-post,.imsa-proyectos img,.imsa-destacados__card{transition:none!important}
+}
