@@ -1,0 +1,56 @@
+name: IMSA demo - publicar respaldo en GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: imsa-github-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build contenido de IMSA
+        run: python3 build.py site
+      - name: QA de idiomas y enlaces
+        run: python3 scripts/qa_demo.py site
+      - name: Descargar fotografías independientes (Cloudflare / IMSA)
+        run: bash descargar-imagenes.sh site
+      - name: Validar recursos esenciales
+        run: |
+          test -s site/wp-content/uploads/2022/04/logo_imsa_iso_05.png
+          test -s site/wp-content/uploads/2022/03/IMSA_GSK3000_008.jpg
+          test -s site/wp-content/uploads/2017/12/IMSA-30-e1531959608524.jpeg
+      - name: Ajustar enlaces para Pages
+        run: python3 scripts/preparar_github_pages.py site
+      - name: Subir sitio publicado como artefacto
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configurar Pages
+        uses: actions/configure-pages@v5
+      - name: Publicar demo IMSA
+        id: deployment
+        uses: actions/deploy-pages@v4
