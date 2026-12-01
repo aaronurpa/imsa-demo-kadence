@@ -346,6 +346,41 @@ def detalle_ingles(p):
     return f'''<header class="wp-block-group imsa-hero"><div class="wp-block-group imsa-hero__contenido"><p class="imsa-microetiqueta">ENGINEERING PROJECT</p><h1 class="wp-block-heading imsa-hero__titulo">{html.escape(titulo)}</h1><p class="imsa-hero__texto">{html.escape(descripcion)}</p></div></header>
 <section class="wp-block-group imsa-section"><div class="imsa-case-study"><h2>Project photo gallery</h2><p>Original IMSA project photography and documented work in Panama.</p>{fotos}<p><a href="/projects/">← All projects</a> · <a href="{original}" hreflang="es">Original project description (Spanish)</a></p></div></section>'''
 
+def pulir_texto(contenido, lang, pid):
+    """Correcciones editoriales de la demo. La revisión Gutenberg fuente no se altera."""
+    if lang == "en":
+        correcciones = {
+            "Excelence in service": "Service excellence",
+            "Profesionalism and specialized knowledge": "Professional expertise and specialized knowledge",
+            "Precision in costs and economies of scale": "Cost accuracy and resource efficiency",
+            "We watch over the continuity of your business.": "We support the continuity of your operations.",
+            "Surely you know how much an hour, a day, a month without operating costs...": "Every hour of downtime has a cost.",
+            "We provide complete and comprehensive preventive, predictive and corrective maintenance services": "We provide preventive, predictive and corrective maintenance services",
+            "We offer high quality services and efficiency for the maintenance of any installation": "We combine specialized expertise and reliable execution to maintain facilities.",
+            "pluming, welding": "plumbing, welding",
+            "We continuosly learn and improve": "We continuously learn and improve",
+            "and a high levels of quality": "and a high level of quality",
+            "installation and maintenance your company might require": "installation and maintenance that your company might require",
+            "3 D modeling": "3D modeling",
+            "to guarantee their all function properly": "to keep them working properly",
+            "guarantee the operative continuity": "support operational continuity",
+            "which will allow to focus your energy in your core business": "so you can focus on your core business",
+        }
+        for anterior, nueva in correcciones.items():
+            contenido = contenido.replace(anterior, nueva)
+        if pid == "15765":
+            contenido = re.sub(r"<p>Brindamos servicios de gerencia de infraestructura e instalaciones tales como:[\s\S]*?</p>", "", contenido, count=1)
+        if pid == "16179":
+            contenido = re.sub(r"<p>En Ingeniería y Mantenimiento IM, S\.A\. somos especialistas[\s\S]*?</p>", "", contenido, count=1)
+            contenido = contenido.replace(
+                "Nuestra empresa se convierte en su único punto de contacto y respondemos a todas sus necesidades, requerimientos junto con el apoyo de nuestro equipo profesional conformado por técnicos calificados, administradores e ingenieros especializados en distintas disciplinas.",
+                "Our team coordinates facility requirements through a single point of contact, supported by qualified technicians, administrators and engineers from different disciplines.")
+            contenido = contenido.replace(
+                "Garantizamos y gestionamos el adecuado funcionamiento de sus instalaciones 24 horas al día, 7 días a la semana.",
+                "We coordinate and manage essential facility operations 24 hours a day, seven days a week.")
+    return contenido
+
+
 def block_library():
     """Estilos de los bloques de WordPress usados (paquete @wordpress/block-library 12.0.0)."""
     local = RAIZ / "src/block-library.css"
@@ -374,6 +409,7 @@ def main():
         h = h.replace("@@QUERY@@", tarjetas(lang))
         h = re.sub(r"@@FORM(\d+)@@", lambda m: formulario(m.group(1)), h)
         h = enlaces_por_idioma(h, lang)
+        h = pulir_texto(h, lang, pid)
         if pid in ("14468", "15897"):
             h = enriquecer_inicio(h, lang)
         if lang == "es":
