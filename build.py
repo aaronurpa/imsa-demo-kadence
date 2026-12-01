@@ -24,8 +24,7 @@ ES = [("Inicio", "/", []), ("Quiénes somos", "/nosotros/", []),
           ("Tecnología", "#", [("IMcontrol", "/imcontrol/", []), ("IMtrack", "/imtrack/", [])]),
           ("Facility Management", "/facility-management/", []), ("Outsourcing", "/outsourcing/", [])]),
       ("Proyectos", "/proyectos/", []),
-      ("Contacto", "/contacto/", [("Contáctenos", "/contacto/", []),
-                                  ("Trabaja con nosotros", "https://imsapanama.com/formulario-reclutamiento", [])])]
+      ("Contacto", "/contacto/", [])]
 EN = [("Home", "/home-2/", []), ("About us", "/about-us/", []),
       ("Services", "/services/", [
           ("Engineering", "/engineering/", []), ("Construction", "/construction/", []),
@@ -379,10 +378,19 @@ def main():
             h = enriquecer_inicio(h, lang)
         if lang == "es":
             h = h.replace(">Ingenieria<", ">Ingeniería<").replace(">Precision en los costos<", ">Precisión en los costos<")
+            h = h.replace("¿Quienes somos?", "¿Quiénes somos?")
+        if pid == "15765":
+            # Coherencia con la revisión corporativa ES; validar certificación vigente con IMSA antes de producción.
+            h = re.sub(r"ISO\\s*9001:\\s*2008", "ISO 9001:2015", h)
+        if pid == "15976":
+            h = h.replace(">Contacts<", ">Contact<")
         h = uploads(h)
         ruta = "/" if pg["slug"] == "home" else f'/{pg["slug"]}/'
         cls = f"page page-id-{pid}" + (" home" if ruta == "/" else "")
-        pagina(ruta, pg["title"], h, ruta, lang, cls)
+        titulo_pagina = ("¿Quiénes somos?" if pid == "14093" else
+                         "Contacto" if pid == "15157" else
+                         "Contact" if pid == "15976" else pg["title"])
+        pagina(ruta, titulo_pagina, h, ruta, lang, cls)
         rutas.append(ruta)
     for p in POSTS:
         cuerpo = f'''<article class="single-entry post-{p["id"]}"><div class="entry-content-wrap">
