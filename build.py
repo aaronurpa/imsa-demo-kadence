@@ -246,17 +246,106 @@ def autop(raw, pid):
     return "\n".join(out)
 
 
+# Resúmenes traducidos y fundamentados en las fichas originales.
+# Los textos detallados y las imágenes originales se mantienen sin alteraciones.
+PROYECTOS_EN = {
+    "residencia-femenina-pnud-1000-2018-2019-2": ("Maintenance works (PNUD 7000)", "Photographic record of repair and maintenance work, including lighting and building improvements."),
+    "residencia-femenina-pnud-1000-2018-2019": ("Female residential facility (PNUD 1000)", "Maintenance, improvements and rehabilitation at a residential facility in Panama Province."),
+    "inadeh-tocumen-pnud-2000-2019": ("INADEH Tocumen (PNUD 2000)", "Upgrades to workshops and culinary training facilities at INADEH Tocumen."),
+    "inadeh-chitre-pnud-4000-2019": ("INADEH Chitré (PNUD 4000)", "Electrical improvements to the INADEH technical workshops in Chitré, Herrera."),
+    "edificio-707-acp-1000-2019": ("Building 707, Balboa (ACP 1000)", "Construction of an emergency exit structure for Building 707 in Balboa."),
+    "inadeh-cocle-pnud-5000-2019-2020-2": ("Panama Province Government Building (PNUD 6000)", "First-phase restoration and rehabilitation works at the Government Building of Panama Province."),
+    "inadeh-cocle-pnud-5000-2019-2020": ("INADEH Coclé (PNUD 5000)", "Roof replacements across four INADEH campus pavilions in Penonomé, Coclé."),
+    "glaxo-smith-kline-gsk23000-2021": ("Glaxo Smith Kline (GSK23000)", "Rainwater drainage system and sump pump installation in a compressor room."),
+    "glaxo-smith-kline-gsk3000-2020": ("Glaxo Smith Kline (GSK3000)", "Adaptations for a new automated production line at GSK Panama."),
+    "mantenimiento-hard-services-london-and-regional-panama-2019-2021": ("Panamá Pacífico — Hard Services", "Facility maintenance services, including HVAC, mechanical and electrical work."),
+    "unops-2019-2020": ("UNOPS — Humanitarian Logistics Center", "Repairs, adjustments and replacements at the Regional Logistics Center for Humanitarian Assistance."),
+}
+
+
+def portada_proyecto(p):
+    """Portadas fotográficas de las galerías del mismo proyecto, sin stock ni imágenes externas."""
+    destacada = MEDIA.get(str(p["fm"]))
+    gal = re.search(r'\[gallery[^\]]*ids="([\d,\s]+)"', p["raw"])
+    opciones = []
+    if gal:
+        for mid in gal.group(1).replace(" ", "").split(","):
+            m = MEDIA.get(mid)
+            if m and m.get("w") and m.get("h") and m["w"] >= m["h"]:
+                opciones.append(m)
+    # Preferir una imagen horizontal y evitar recortes verticales artificiales.
+    if opciones:
+        opciones.sort(key=lambda m: (m["w"] * m["h"], m["w"] / m["h"]), reverse=True)
+        return opciones[0]
+    return destacada
+
+
+def info_proyecto(p, lang):
+    if lang == "en":
+        return PROYECTOS_EN.get(p["slug"], (texturize(p["title"]), "Documented engineering and maintenance project."))
+    titulo = ("Trabajos de mantenimiento (PNUD 7000)" if p["title"] == "TRABAJOS (PNUD 7000)" else texturize(p["title"]))
+    return (titulo, extracto(p["raw"]))
+
+
 def tarjetas(lang):
     cards = []
     for p in POSTS:
-        m = MEDIA.get(str(p["fm"]))
+        titulo, descripcion = info_proyecto(p, lang)
+        ruta = f'/en/projects/{p["slug"]}/' if lang == "en" else f'/{p["slug"]}/'
+        m = portada_proyecto(p)
         img = ""
         if m:
             imagenes.add(m["f"])
-            img = f'<figure style="aspect-ratio:4/3" class="wp-block-post-featured-image"><a href="/{p["slug"]}/" target="_self"><img loading="lazy" src="{UP}{m["f"]}" alt="{html.escape(texturize(p["title"]))}" style="width:100%;height:100%;object-fit:cover"></a></figure>'
-        cards.append(f'<li class="wp-block-post post-{p["id"]} post type-post status-publish category-proyectos-ejecutados">{img}<h3 class="wp-block-post-title"><a href="/{p["slug"]}/" target="_self">{html.escape(texturize(p["title"]))}</a></h3><div class="wp-block-post-excerpt"><p class="wp-block-post-excerpt__excerpt">{html.escape(extracto(p["raw"]))}</p></div></li>')
+            img = f'<figure class="wp-block-post-featured-image"><a href="{ruta}"><img loading="lazy" decoding="async" src="{UP}{m["f"]}" alt="{html.escape(titulo)}" width="{m.get("w",800)}" height="{m.get("h",600)}"></a></figure>'
+        cards.append(f'<li class="wp-block-post post-{p["id"]} post type-post status-publish category-proyectos-ejecutados">{img}<h3 class="wp-block-post-title"><a href="{ruta}">{html.escape(titulo)}</a></h3><div class="wp-block-post-excerpt"><p class="wp-block-post-excerpt__excerpt">{html.escape(descripcion)}</p></div></li>')
     return f'<div class="wp-block-query imsa-proyectos"><ul class="wp-block-post-template is-layout-grid columns-3">{"".join(cards)}</ul></div>'
 
+
+def destacados(lang):
+    seleccion = [
+        "glaxo-smith-kline-gsk3000-2020",
+        "edificio-707-acp-1000-2019",
+        "mantenimiento-hard-services-london-and-regional-panama-2019-2021",
+    ]
+    cards = []
+    for slug in seleccion:
+        p = next((p for p in POSTS if p["slug"] == slug), None)
+        if not p:
+            continue
+        titulo, _ = info_proyecto(p, lang)
+        m = portada_proyecto(p)
+        if not m:
+            continue
+        imagenes.add(m["f"])
+        ruta = f'/en/projects/{p["slug"]}/' if lang == "en" else f'/{p["slug"]}/'
+        etiqueta = "REAL PROJECT" if lang == "en" else "PROYECTO REAL"
+        accion = "View case study" if lang == "en" else "Ver proyecto"
+        cards.append(f'<a class="imsa-destacados__card" href="{ruta}"><img loading="lazy" src="{UP}{m["f"]}" alt="{html.escape(titulo)}"><span class="imsa-destacados__card-body"><small>{etiqueta}</small><strong>{html.escape(titulo)}</strong><span class="imsa-card-enlace">{accion} →</span></span></a>')
+    etiqueta = "OUR WORK" if lang == "en" else "INGENIERÍA EN ACCIÓN"
+    titulo = "Real projects. Proven experience." if lang == "en" else "Proyectos reales. Experiencia demostrable."
+    p = ("Explore documented engineering, construction and maintenance work." if lang == "en" else
+         "Conozca intervenciones documentadas de ingeniería, construcción y mantenimiento.")
+    return f'<section class="imsa-destacados"><div class="imsa-destacados__interior"><p class="imsa-microetiqueta">{etiqueta}</p><div class="imsa-destacados__encabezado"><h2>{titulo}</h2><p>{p}</p></div><div class="imsa-destacados__grid">{"".join(cards)}</div></div></section>'
+
+
+def enriquecer_inicio(contenido, lang):
+    contacto = "/contacts/" if lang == "en" else "/contacto/"
+    proyectos = "/projects/" if lang == "en" else "/proyectos/"
+    txt1 = "Explore projects" if lang == "en" else "Explorar proyectos"
+    txt2 = "Contact our team" if lang == "en" else "Contactar al equipo"
+    acciones = f'<div class="imsa-hero__acciones"><a class="primario" href="{proyectos}">{txt1} →</a><a class="secundario" href="{contacto}">{txt2}</a></div>'
+    if "</div></header>" in contenido:
+        contenido = contenido.replace("</div></header>", acciones + "</div></header>", 1)
+    return contenido + destacados(lang)
+
+
+def detalle_ingles(p):
+    titulo, descripcion = info_proyecto(p, "en")
+    gal = re.search(r'\[gallery[^\]]*ids="([\d,\s]+)"', p["raw"])
+    fotos = galeria(gal.group(1).replace(" ", "").split(","), p["id"]) if gal else ""
+    original = f'/{p["slug"]}/'
+    return f'''<header class="wp-block-group imsa-hero"><div class="wp-block-group imsa-hero__contenido"><p class="imsa-microetiqueta">ENGINEERING PROJECT</p><h1 class="wp-block-heading imsa-hero__titulo">{html.escape(titulo)}</h1><p class="imsa-hero__texto">{html.escape(descripcion)}</p></div></header>
+<section class="wp-block-group imsa-section"><div class="imsa-case-study"><h2>Project photo gallery</h2><p>Original IMSA project photography and documented work in Panama.</p>{fotos}<p><a href="/projects/">← All projects</a> · <a href="{original}" hreflang="es">Original project description (Spanish)</a></p></div></section>'''
 
 def block_library():
     """Estilos de los bloques de WordPress usados (paquete @wordpress/block-library 12.0.0)."""
@@ -285,6 +374,11 @@ def main():
             h = re.sub(r"<!-- Leaflet CSS -->[\s\S]*?</script>(?=</div>)", lambda m: MAPA, h)
         h = h.replace("@@QUERY@@", tarjetas(lang))
         h = re.sub(r"@@FORM(\d+)@@", lambda m: formulario(m.group(1)), h)
+        h = enlaces_por_idioma(h, lang)
+        if pid in ("14468", "15897"):
+            h = enriquecer_inicio(h, lang)
+        if lang == "es":
+            h = h.replace(">Ingenieria<", ">Ingeniería<").replace(">Precision en los costos<", ">Precisión en los costos<")
         h = uploads(h)
         ruta = "/" if pg["slug"] == "home" else f'/{pg["slug"]}/'
         cls = f"page page-id-{pid}" + (" home" if ruta == "/" else "")
@@ -297,6 +391,8 @@ def main():
 </div></article>'''
         pagina(f'/{p["slug"]}/', texturize(p["title"]), cuerpo, "/proyectos/", "es", f"single single-post postid-{p['id']}")
         rutas.append(f'/{p["slug"]}/')
+        pagina(f'/en/projects/{p["slug"]}/', info_proyecto(p, "en")[0], detalle_ingles(p), "/projects/", "en", "single single-project imsa-case-study-page")
+        rutas.append(f'/en/projects/{p["slug"]}/')
     for pf in D["PF"]:
         for i in pf["imgs"]: imagenes.add(i)
         figs = "".join(f'<figure class="wp-block-image size-large"><img loading="lazy" src="{UP}{i}" alt=""></figure>' for i in pf["imgs"])
@@ -312,7 +408,7 @@ def main():
     # CSS
     (SAL / "assets/css/block-library.css").write_text(block_library())
     hijo = re.sub(r"^/\*[\s\S]*?\*/", "", CSS_HIJO.read_text(), count=1)
-    (SAL / "assets/css/imsa.css").write_text(hijo + "\n" + (RAIZ / "src/ajustes-4nov.css").read_text())
+    (SAL / "assets/css/imsa.css").write_text(hijo + "\n" + (RAIZ / "src/ajustes-4nov.css").read_text() + "\n" + (RAIZ / "src/imsa-ingenieria-2026.css").read_text())
     shutil.copy(RAIZ / "src/kadence-base.css", SAL / "assets/css/kadence-base.css")
     shutil.copy(RAIZ / "src/sitio.js", SAL / "assets/js/sitio.js")
     (SAL / "robots.txt").write_text("User-agent: *\nDisallow: /\n")
