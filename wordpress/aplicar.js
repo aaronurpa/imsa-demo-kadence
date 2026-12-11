@@ -9,8 +9,9 @@
   const IDS = [14468,15897,14093,15765,15229,15940,15603,15950,15606,15955,15303,15963,15310,15966,15319,15970,16146,16179,16156,16181,16127,16171,16100,16126,15108,15973,15157,15976];
   const KAD = { _kad_post_title: 'hide', _kad_post_layout: 'fullwidth', _kad_post_content_style: 'unboxed', _kad_post_vertical_padding: 'hide' };
   const log = [];
+  const PAG = await (await fetch(BASE + 'paginas.json', { cache: 'no-store' })).json();
   for (const id of IDS) {
-    const html = await (await fetch(BASE + 'paginas/' + id + '.html', { cache: 'no-store' })).text();
+    const html = PAG[id];
     if (!html.startsWith('<!-- wp:')) { log.push(id + ' OMITIDA (contenido inesperado)'); continue; }
     let ok = false;
     for (let i = 0; i < 3 && !ok; i++) {

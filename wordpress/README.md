@@ -6,8 +6,8 @@ Gutenberg del 4 nov 2026. Nada de esta carpeta se ha aplicado todavía en produc
 ## Contenido
 | Archivo | Qué es |
 |---|---|
-| paginas/<ID>.html | Contenido final de las 28 páginas (14 ES + 14 EN), mismos IDs y slugs. Base: revisión del 4 nov + mejoras de la demo (acciones del hero, proyectos destacados, enlaces por idioma, correcciones EN, tarjetas EN de proyectos). |
-| respaldo-bridge/<ID>.html | Contenido WPBakery vigente el 11 dic 2026 de esas 28 páginas (reversión). |
+| paginas.json | Contenido final de las 28 páginas (14 ES + 14 EN), mismos IDs y slugs. Base: revisión del 4 nov + mejoras de la demo (acciones del hero, proyectos destacados, enlaces por idioma, correcciones EN, tarjetas EN de proyectos). |
+| respaldo-bridge.json | Contenido WPBakery vigente el 11 dic 2026 de esas 28 páginas (reversión). |
 | kadence-adicional.css | CSS adicional para Apariencia > Personalizar > CSS adicional (tema hijo IMSA + ajustes 4 nov + dirección visual 2026 + adaptación a Kadence). |
 | proyectos-portadas.json | Imagen destacada horizontal elegida para cada uno de los 11 proyectos (y la anterior, para revertir). |
 | aplicar.js / revertir.js | Scripts para la consola de /wp-admin/ (sesión de Administrador). |
